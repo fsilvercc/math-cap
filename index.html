@@ -76,7 +76,7 @@ li:not(.open)>ul{display:none}
 <main>
   <div class="stats" id="stats"></div>
   <ul class="tree" id="tree"></ul>
-  <p class="note">試題來源：國中教育會考 111–115 年數學科試題本與選擇題參考答案（國立臺灣師範大學心理與教育測驗研究發展中心）。依著作權法第 9 條，依法令舉行之考試試題不得為著作權標的。主題分類為本網頁自行整理。解題影片連結指向網路上公開的影片（YouTube、均一教育平台），影片著作權屬原作者，對應題目參考自劉繼文老師《幫你達B PLUS》講義。作答紀錄與錯題本存在本機瀏覽器，可從「錯題本」匯出。</p>
+  <p class="note">試題來源：國中教育會考 111–115 年數學科試題本與選擇題參考答案（國立臺灣師範大學心理與教育測驗研究發展中心）。依著作權法第 9 條，依法令舉行之考試試題不得為著作權標的。主題分類與選擇題解析為本網頁自行撰寫，如有錯誤歡迎指正。解題影片連結指向網路上公開的影片（YouTube、均一教育平台），影片著作權屬原作者，對應題目參考自劉繼文老師《幫你達B PLUS》講義。作答紀錄與錯題本存在本機瀏覽器，可從「錯題本」匯出。</p>
 </main>
 
 <style>
@@ -107,6 +107,8 @@ li:not(.open)>ul{display:none}
 .opt:disabled{cursor:default}
 .fb{font-size:16px;font-weight:600;min-height:26px}
 .fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}.fb.try{color:var(--warm)}
+.sol{margin-top:12px;background:var(--card);border:1px solid var(--line);border-left:4px solid #3d63a8;border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.75}
+.sol summary{cursor:pointer;font-weight:700;color:#3d63a8;margin-bottom:4px}
 .vlink{display:inline-block;margin-top:10px;padding:10px 16px;border-radius:10px;background:var(--bad);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
 #rst{position:fixed;inset:0;background:rgba(15,20,26,.55);display:none;z-index:60;align-items:center;justify-content:center;padding:16px}
 #rst.on{display:flex}
@@ -182,7 +184,7 @@ li:not(.open)>ul{display:none}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const YEARS=["111","111補考","112","113","114","115"];
-const yl=y=>y.replace("補考","補考");
+const yl=y=>y.replace("補考","補考");const yt=y=>y.includes("補考")?y.replace("補考"," 年會考（補考）"):y+" 年會考";
 let D=null, view="topic", ST={};
 try{ST=JSON.parse(localStorage.getItem("cap-quiz")||"{}")}catch(e){ST={}}
 let WB={},LOG=[],WS={},WHO="";
@@ -229,10 +231,10 @@ function render(){
   }else{
     roots=YEARS.map(y=>{
       const mc=all.filter(([k,q])=>q.year===y&&!q.nonmc).map(([k])=>k), nm=all.filter(([k,q])=>q.year===y&&q.nonmc).map(([k])=>k);
-      SETS["y-"+y]={title:y+" 年會考 選擇題",list:mc}; SETS["yn-"+y]={title:y+" 年會考 非選擇題",list:nm};
+      SETS["y-"+y]={title:yt(y)+" 選擇題",list:mc}; SETS["yn-"+y]={title:yt(y)+" 非選擇題",list:nm};
       const cnt={};mc.concat(nm).forEach(k=>{const t=D.q[k].topic;cnt[t]=(cnt[t]||0)+1});
       const kids=D.strands.map(s=>{const parts=s.topics.filter(t=>cnt[t.id]).map(t=>`<span class="yr">${esc(t.name)} ${cnt[t.id]}</span>`).join("");return parts?li("leaf",`<b style="color:${s.color}">${esc(s.name)}</b> ${parts}`):""}).filter(Boolean);
-      return li("strand",`${esc(yl(y))} 年 ${qbtn("y-"+y,"整份選擇題 25 題")} ${qbtn("yn-"+y,"非選題 "+nm.length)}`,kids,false,"background:#4a5560");
+      return li("strand",`${esc(y.includes("補考")?y.replace("補考"," 年補考"):y+" 年")} ${qbtn("y-"+y,"整份選擇題 25 題")} ${qbtn("yn-"+y,"非選題 "+nm.length)}`,kids,false,"background:#4a5560");
     });
   }
   tree.innerHTML=li("root",view==="topic"?"會考數學 111–115":"依年份練習",roots,true);
@@ -246,7 +248,7 @@ function openSet(sid){cur=sid;const L=SETS[sid].list;if(!L.length)return;ci=Math
 function show(){
   const S=SETS[cur],k=S.list[ci],q=D.q[k],r=getR(cur,k)||{tries:[],done:false,ok:false},{t,s}=topicOf(q.topic),wb=WB[k];
   $("qt").textContent=S.title;
-  $("qmeta").innerHTML=`<b>${esc(yl(q.year))} 年會考 ${q.nonmc?"非選擇題":"第"}${q.num}${q.nonmc?"":"題"}</b><span class="tag" style="background:${s.color}">${esc(t.name)}</span><span>第 ${ci+1} / ${S.list.length} 題</span>${wb?`<span class="wbt ${wb.mastered?"m":""}">📕 錯 ${wb.wrong} 次${wb.mastered?"・已精熟":wb.streak?`・連對 ${wb.streak}`:""}</span>`:""}<button class="zb" id="qzoom">🔍 放大</button>`;
+  $("qmeta").innerHTML=`<b>${esc(yt(q.year))} ${q.nonmc?"非選擇題":"第"}${q.num}${q.nonmc?"":"題"}</b><span class="tag" style="background:${s.color}">${esc(t.name)}</span><span>第 ${ci+1} / ${S.list.length} 題</span>${wb?`<span class="wbt ${wb.mastered?"m":""}">📕 錯 ${wb.wrong} 次${wb.mastered?"・已精熟":wb.streak?`・連對 ${wb.streak}`:""}</span>`:""}<button class="zb" id="qzoom">🔍 放大</button>`;
   $("qzoom").onclick=()=>document.querySelector(".qp").classList.toggle("zoom");
   $("qpsg").style.display=q.passage?"":"none"; if(q.passage)$("qpimg").src=`q/${q.passage}.png`;
   $("qimg").src=q.img;
@@ -261,7 +263,8 @@ function show(){
     else if(r.done){fc+=" bad";fb=`✘ 正確答案是 (${q.ans})`}
     else{fc+=" try";fb="還不對，再想一次（還有一次機會）"}
     const vid=(r.done&&q.video)?`<a class="vlink" href="${esc(q.video)}" target="_blank" rel="noopener">▶ 看解題影片</a>`:"";
-    $("qans").innerHTML=`<div class="opts">${opts}</div><div class="${fc}">${fb}</div>${vid}`;
+    const sol=(r.done&&q.sol)?`<details class="sol" open><summary>📝 解析</summary><div>${esc(q.sol).replace(/\n/g,"<br>")}</div></details>`:"";
+    $("qans").innerHTML=`<div class="opts">${opts}</div><div class="${fc}">${fb}</div>${sol}${vid}`;
   }
   if(cur==="wb"&&r.done){const w=WB[k];$("qans").insertAdjacentHTML("beforeend",`<div class="nm">${w&&w.mastered?"🎉 這題已連續答對 2 次，移出錯題本。":"再連續答對 "+(2-(w?w.streak:0))+" 次，就能把這題移出錯題本。"}</div>`)}
   const sc=score(cur);$("qsc").textContent=q.nonmc?"非選擇題不計分":`已完成 ${sc.done}/${sc.n}　答對 ${sc.ok}`;
