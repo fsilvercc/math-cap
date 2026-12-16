@@ -98,9 +98,15 @@ li:not(.open)>ul{display:none}
 .pv img{height:20px;vertical-align:middle;display:inline-block}
 .pv .pvph{display:inline-flex;font-size:11px;border-radius:3px;overflow:hidden;line-height:20px}
 .pv .pvph i{font-style:normal;background:#555;color:#fff;padding:0 6px}.pv .pvph b{background:#2f8a78;color:#fff;padding:0 6px;font-weight:400}
+.kv{margin-top:12px;border:1.5px solid #f0b429;background:#fff8e6;border-radius:12px;padding:10px 14px;font-size:14px}
+.kv .kh{font-weight:700;color:#8a5a00;margin-bottom:4px}.kv .tip{display:block;margin:4px 0 8px;color:#5b4300}
+.kv a{display:inline-block;padding:8px 14px;border-radius:9px;background:#e8a317;color:#fff;text-decoration:none;font-weight:700}
+.series{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 16px;border-radius:14px;background:linear-gradient(90deg,#fff3cd,#fde7c3);border:1px solid #f0c36d;text-decoration:none;color:#5b3b00}
+.series b{font-size:15.5px}.series span{font-size:13px;flex:1;min-width:200px}.series em{font-style:normal;font-weight:700;background:#e8a317;color:#fff;border-radius:999px;padding:5px 12px;font-size:13px}
 .note{font-size:12.5px;color:var(--mute);margin:26px 0 0;max-width:820px}
 </style>
 <main>
+  <a class="series" href="https://fsilvercc.github.io/cap-115math-video/" target="_blank" rel="noopener"><b>🎬 115 年會考數學大解密</b><span>9 集影片講完 115 年全部 27 題，每題附口訣；練到 115 年的題目時也會出現對應集數。</span><em>看影片系列 →</em></a>
   <div class="stats" id="stats"></div>
   <details class="rate" id="rate" open><summary>📊 出題率排行</summary>
     <div class="rtools"><button class="tb on" data-rs="all">全部題目</button><button class="tb" data-rs="mc">只看選擇題</button><span class="tip" id="rnote"></span></div>
@@ -293,6 +299,7 @@ function updScores(){document.querySelectorAll("[data-score]").forEach(el=>{cons
 
 let cur=null,ci=0;
 function openSet(sid){cur=sid;const L=SETS[sid].list;if(!L.length)return;ci=Math.max(0,L.findIndex(k=>!(getR(sid,k)&&getR(sid,k).done)));$("quiz").classList.add("on");show()}
+function kvBox(v,inner){const b=`<span class="tip">💡 口訣：${esc(v.tip)}</span><a href="${esc(v.url)}" target="_blank" rel="noopener">▶ ${esc(v.ep)}・${esc(v.title)}</a>`;return inner?b:`<div class="kv"><div class="kh">🎬 數學會考大解密 ${esc(v.ep)}</div>${b}</div>`}
 function show(){
   const S=SETS[cur],k=S.list[ci],q=D.q[k],r=getR(cur,k)||{tries:[],done:false,ok:false},{t,s}=topicOf(q.topic),wb=WB[k];
   $("qt").textContent=S.title;
@@ -302,7 +309,7 @@ function show(){
   $("qimg").src=q.img;
   $("qdots").innerHTML=S.list.map((kk,i)=>{const x=getR(cur,kk),qq=D.q[kk];const lab=view==="year"||cur.startsWith("y")?qq.num:yl(qq.year).replace("補考","補")+"-"+qq.num;return `<button class="dot ${i===ci?"cur":""} ${x&&x.done?(x.ok?"ok":"bad"):""}" data-i="${i}">${esc(lab)}</button>`}).join("");
   if(q.nonmc){
-    $("qans").innerHTML=`<div class="nm">這是非選擇題，請在紙上完整寫出解題過程與理由。會考非選擇題依評分規準給 0–3 級分，可請老師批閱。</div>`;
+    $("qans").innerHTML=`<div class="nm">這是非選擇題，請在紙上完整寫出解題過程與理由。會考非選擇題依評分規準給 0–3 級分，可請老師批閱。</div>${q.kv?`<details class="kv"><summary class="kh">🎬 寫完了？看解析影片 ${esc(q.kv.ep)}</summary>${kvBox(q.kv,true)}</details>`:""}`;
   }else{
     const opts="ABCD".split("").map(c=>{let cl="";if(r.tries.includes(c))cl=c===q.ans?"yes":"no";if(r.done&&c===q.ans)cl="yes";return `<button class="opt ${cl}" data-c="${c}" ${r.done||r.tries.includes(c)?"disabled":""}>${c}</button>`}).join("");
     let fb="",fc="fb";
@@ -310,9 +317,10 @@ function show(){
     else if(r.done&&r.ok){fc+=" ok";fb=r.tries.length===1?"✔ 答對了！":"✔ 第二次答對，回頭想想第一次錯在哪裡。"}
     else if(r.done){fc+=" bad";fb=`✘ 正確答案是 (${q.ans})`}
     else{fc+=" try";fb="還不對，再想一次（還有一次機會）"}
+    const kv=(r.done&&q.kv)?kvBox(q.kv):"";
     const vid=(r.done&&q.video)?`<a class="vlink" href="${esc(q.video)}" target="_blank" rel="noopener">▶ 看解題影片</a>`:"";
     const sol=(r.done&&q.sol)?`<details class="sol" open><summary>📝 解析</summary><div>${esc(q.sol).replace(/\n/g,"<br>")}</div></details>`:"";
-    $("qans").innerHTML=`<div class="opts">${opts}</div><div class="${fc}">${fb}</div>${sol}${vid}`;
+    $("qans").innerHTML=`<div class="opts">${opts}</div><div class="${fc}">${fb}</div>${sol}${kv}${vid}`;
   }
   if(cur==="wb"&&r.done){const w=WB[k];$("qans").insertAdjacentHTML("beforeend",`<div class="nm">${w&&w.mastered?"🎉 這題已連續答對 2 次，移出錯題本。":"再連續答對 "+(2-(w?w.streak:0))+" 次，就能把這題移出錯題本。"}</div>`)}
   const sc=score(cur);$("qsc").textContent=q.nonmc?"非選擇題不計分":`已完成 ${sc.done}/${sc.n}　答對 ${sc.ok}`;
